@@ -12,4 +12,10 @@ namespace Detective.Utils {
         var sort_model = new Gtk.SortListModel (results, relevancy_sorter);
         return new Gtk.SliceListModel (sort_model, 0, 5);
     }
+
+    public static async void sleep_async (uint milliseconds) {
+        Timeout.add_once (milliseconds, () => sleep_async.callback ());
+
+        yield;
+    }
 }
