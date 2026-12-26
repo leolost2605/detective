@@ -10,7 +10,13 @@ public class Detective.App : Object {
     public string description { get { return app_info.get_description (); } }
     public Icon icon { get { return app_info.get_icon (); } }
 
+    public string[] keywords { get { return app_info.get_keywords (); } }
+
     public App (DesktopAppInfo app_info) {
         Object (app_info: app_info);
+    }
+
+    public void launch () throws Error {
+        app_info.launch (null, null);
     }
 }

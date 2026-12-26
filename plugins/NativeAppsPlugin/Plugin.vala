@@ -3,70 +3,6 @@
  * SPDX-FileCopyrightText: 2026 Leonhard Kargl <leo.kargl@proton.me>
  */
 
-public class Detective.NativeAppMatch : Result {
-    public string app_id { get; construct; }
-    public string exec { get; construct; }
-    public string[] keywords { get; construct; }
-
-    private string[] title_tokens;
-    private string[] description_tokens;
-
-    public NativeAppMatch (string app_id, string title, string? description, Icon? icon, string exec, string[] keywords) {
-        Object (
-            relevancy: 0,
-            app_id: app_id,
-            title: title,
-            description: description,
-            icon: icon,
-            exec: exec,
-            keywords: keywords
-        );
-    }
-
-    construct {
-        title_tokens = title.tokenize_and_fold (null, null);
-        description_tokens = description?.tokenize_and_fold (null, null) ?? new string[0];
-    }
-
-    public int set_relevancy (Query query) {
-        const int title_weight = Relevancy.HIGH;
-        const int description_weight = Relevancy.MEDIUM;
-        const int keyword_weight = Relevancy.LOW;
-
-        var title_relevancy = Algorithms.fuzzy_relevancy (query.search_tokens, title_tokens, title_weight);
-        var description_relevancy = Algorithms.fuzzy_relevancy (query.search_tokens, description_tokens, description_weight);
-
-        int relevancy = int.max (title_relevancy, description_relevancy);
-
-        foreach (var keyword in keywords) {
-            relevancy = int.max (relevancy, Algorithms.fuzzy_relevancy (query.search_tokens, { keyword }, keyword_weight));
-        }
-
-        this.relevancy = relevancy;
-
-        return relevancy;
-    }
-
-    public override async void activate () throws Error {
-#if DESKTOP_INTEGRATION
-        var desktop_integration = yield DesktopIntegration.get_instance ();
-        foreach (var window in yield desktop_integration.get_windows ()) {
-            if (window.properties["app-id"].get_string () == app_id) {
-                yield desktop_integration.focus_window (window.uid);
-                return;
-            }
-        }
-#endif
-
-        var app_info = new DesktopAppInfo (app_id);
-        if (app_info != null) {
-            app_info.launch (null, null);
-        } else {
-            Process.spawn_command_line_async ("flatpak-spawn --host " + exec);
-        }
-    }
-}
-
 public class Detective.NativeAppActionMatch : Result {
     public string app_id { get; construct; }
     public string action_name { get; construct; }
@@ -117,8 +53,6 @@ public class Detective.NativeAppActionMatch : Result {
         var app_info = new DesktopAppInfo (app_id);
         if (app_info != null) {
             app_info.launch_action (action_name, null);
-        } else {
-            Process.spawn_command_line_async ("flatpak-spawn --host " + exec);
         }
     }
 }
@@ -129,13 +63,26 @@ public class Detective.NativeAppsProvider : SearchProvider {
     private ListStore list_store;
     private ListStore actions_list_store;
 
+    private Gtk.CustomFilter apps_filter;
+    private Gtk.CustomFilter actions_filter;
+
     construct {
-        list_store = new ListStore (typeof (NativeAppMatch));
+        list_store = new ListStore (typeof (NativeAppResult));
         actions_list_store = new ListStore (typeof (NativeAppActionMatch));
 
         var cache = AppCache.get_default ();
         cache.apps.items_changed.connect (on_apps_changed);
         on_apps_changed (cache.apps, 0, 0, cache.apps.get_n_items ());
+
+        apps_filter = new Gtk.CustomFilter ((obj) => {
+            var result = (NativeAppResult) obj;
+            return query != null ? result.set_relevancy (query) > 0 : false;
+        });
+
+        actions_filter = new Gtk.CustomFilter ((obj) => {
+            var result = (NativeAppActionMatch) obj;
+            return query != null ? result.set_relevancy (query) > 0 : false;
+        });
     }
 
     private void on_apps_changed (ListModel model, uint pos, uint removed, uint added) {
@@ -143,22 +90,15 @@ public class Detective.NativeAppsProvider : SearchProvider {
 
         for (uint i = 0; i < added; i++) {
             var app = (App) model.get_item (pos + i);
-            added_objects[i] = new NativeAppMatch ("id", app.name, app.description, null, "wow", {});
+            added_objects[i] = new NativeAppResult (app);
         }
 
         list_store.splice (pos, removed, added_objects);
     }
 
     public override void register_with_aggregator (ResultAggregator aggregator) {
-        var filter_list_model = new Gtk.FilterListModel (list_store, new Gtk.CustomFilter ((obj) => {
-            var result = (NativeAppMatch) obj;
-            return query != null ? result.set_relevancy (query) > 0 : false;
-        }));
-
-        var actions_filter_list_model = new Gtk.FilterListModel (actions_list_store, new Gtk.CustomFilter ((obj) => {
-            var result = (NativeAppActionMatch) obj;
-            return query != null ? result.set_relevancy (query) > 0 : false;
-        }));
+        var filter_list_model = new Gtk.FilterListModel (list_store, apps_filter);
+        var actions_filter_list_model = new Gtk.FilterListModel (actions_list_store, actions_filter);
 
         aggregator.register_result_type (_("Applications"), Utils.create_sort_and_slice_model (filter_list_model));
         aggregator.register_result_type (_("Application Actions"), Utils.create_sort_and_slice_model (actions_filter_list_model));
@@ -166,14 +106,16 @@ public class Detective.NativeAppsProvider : SearchProvider {
 
     public override void search (Query query) {
         this.query = query;
-        list_store.items_changed (0, list_store.n_items, list_store.n_items);
-        actions_list_store.items_changed (0, actions_list_store.n_items, actions_list_store.n_items);
+
+        apps_filter.changed (query.change);
+        actions_filter.changed (query.change);
     }
 
     public override void clear () {
         this.query = null;
-        list_store.items_changed (0, list_store.n_items, list_store.n_items);
-        actions_list_store.items_changed (0, actions_list_store.n_items, actions_list_store.n_items);
+
+        apps_filter.changed (MORE_STRICT);
+        actions_filter.changed (MORE_STRICT);
     }
 }
 

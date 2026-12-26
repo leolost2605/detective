@@ -17,6 +17,8 @@ public class Detective.Query : Object {
 
     public Cancellable cancellable { get; construct; }
 
+    public Gtk.FilterChange change { get; default = DIFFERENT; }
+
     internal Query (string search_term, int n_results) {
         var tokens = search_term.tokenize_and_fold (null, null);
         Object (search_term: search_term, search_tokens: tokens, n_results: n_results);
