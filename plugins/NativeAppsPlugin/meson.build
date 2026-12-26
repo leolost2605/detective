@@ -1,4 +1,5 @@
 native_apps_sources = [
+    'NativeAppResult.vala',
     'Plugin.vala',
 ]
 
