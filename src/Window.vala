@@ -18,6 +18,7 @@ public class Detective.Window : Gtk.ApplicationWindow {
         titlebar = new Gtk.Grid () { visible = false };
         hide_on_close = true;
         default_width = 800;
+        default_height = 400;
 
         notify["is-active"].connect (on_is_active_changed);
     }
