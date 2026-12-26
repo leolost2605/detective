@@ -48,6 +48,8 @@ public class Detective.LocationProvider : SearchProvider {
     }
 
     private async void search_internal (Query query) {
+        yield Utils.sleep_async (500);
+
         if (query.cancelled) {
             return;
         }
