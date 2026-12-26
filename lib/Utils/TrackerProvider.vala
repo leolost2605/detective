@@ -15,7 +15,7 @@ public class Detective.TrackerProvider : SearchProvider {
 
     private unowned CreateResultFunc create_result_func;
 
-    private uint result_type_id;
+    private ResultListStore results = new ResultListStore ();
 
     public TrackerProvider (string query, string result_type_name, CreateResultFunc create_result_func) {
         Object (query: query, result_type_name: result_type_name);
@@ -33,7 +33,7 @@ public class Detective.TrackerProvider : SearchProvider {
     }
 
     public override void register_with_aggregator (ResultAggregator aggregator) {
-        result_type_id = aggregator.register_result_type_simple (result_type_name);
+        aggregator.register_result_type (result_type_name, results);
     }
 
     internal override void search (Query search_query, ResultAggregator aggregator) {
@@ -54,7 +54,7 @@ public class Detective.TrackerProvider : SearchProvider {
                 }
 
                 var result = create_result_func (cursor);
-                aggregator.add_result (result_type_id, result);
+                results.append (result);
             }
 
             cursor.close ();
@@ -66,6 +66,10 @@ public class Detective.TrackerProvider : SearchProvider {
             }
         }
 
-        aggregator.commit_results (result_type_id);
+        results.commit ();
+    }
+
+    public override void clear () {
+        results.commit ();
     }
 }
