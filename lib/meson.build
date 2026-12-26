@@ -13,6 +13,8 @@ lib_sources = [
     'Utils' / 'ThreadedProvider.vala',
     'Utils' / 'TrackerProvider.vala',
     'Utils' / 'Utils.vala',
+    'Utils' / 'AppSystem' / 'App.vala',
+    'Utils' / 'AppSystem' / 'AppCache.vala',
 ]
 
 config_data = configuration_data()
