@@ -35,6 +35,15 @@ public class Detective.ResultAggregator : Object {
 
     public void register_result_type (string name, ListModel results) {
         var result_type = new ResultType (name, results);
+
+        register_result_type_full (result_type);
+    }
+
+    /**
+     * Currently only future proofing. If ResultType gets new properties
+     * the type along with this method can be made public.
+     */
+    internal void register_result_type_full (ResultType result_type) {
         result_type.notify["best-result-relevancy"].connect (() => result_type_sorter.changed (DIFFERENT));
 
         result_types.append (result_type);
