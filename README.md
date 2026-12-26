@@ -11,7 +11,7 @@
 
 You can download and install Detective here:
 
-[![Get it on AppCenter](https://appcenter.elementary.io/badge.svg?new)](https://appcenter.elementary.io/io.github.leolost2605.detective/) 
+[![Get it on AppCenter](https://appcenter.elementary.io/badge.svg?new)](https://appcenter.elementary.io/io.github.leolost2605.detective/)
 
 
 ## Building, Testing, and Installation
@@ -35,3 +35,7 @@ If something useful comes from it, great, if not experience was gained :)
 Many things here (especially the plugins like Calculations) were inspired and taken from synapse and the elementary applications menu. Huge credit to them <3
 
 Icon taken from [Wikimedia](https://commons.wikimedia.org/wiki/File:Book_%28Search%29.svg) by [Wikmoz](https://commons.wikimedia.org/wiki/User:Wikmoz) <3
+
+# Goals
+- It should be possible that search results appear in the next frame even if some take longer
+- "Old" search results should stay visible until they are replaced (-> no flickering; this should probably have a timeout like 200ms)
