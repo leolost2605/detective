@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 Leonhard Kargl <leo.kargl@proton.me>
+ */
+
 public class Detective.LocationMatch : Result {
     private static LocationPreview preview = new LocationPreview ();
 
@@ -30,14 +35,11 @@ public class Detective.LocationProvider : SearchProvider {
     construct {
         store = new ListStore (typeof (LocationMatch));
 
-        var location_match_type = new MatchType (_("Places"), store);
-
-        var match_types = new ListStore (typeof (MatchType));
-        match_types.append (location_match_type);
-
-        this.match_types = match_types;
-
         session = new Soup.Session ();
+    }
+
+    public override void register_with_aggregator (ResultAggregator aggregator) {
+        aggregator.register_result_type (_("Places"), store);
     }
 
     public override void search (Query query) {

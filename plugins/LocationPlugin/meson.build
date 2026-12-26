@@ -13,7 +13,7 @@ shared_library(
     'LocationPreview.vala',
     'Plugin.vala',
     dependencies: [
-        lib_dep,
+        detective_dep,
         dependency('geocode-glib-2.0'),
         dependency('granite-7'),
         dependency('libsoup-3.0'),

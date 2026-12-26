@@ -1,5 +1,4 @@
 subdir('CalculatorPlugin')
 subdir('FilePlugin')
+subdir('LocationPlugin')
 subdir('NativeAppsPlugin')
-# Don't include location plugin for now as performance is bad
-# subdir('LocationPlugin')
