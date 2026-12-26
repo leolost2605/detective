@@ -4,16 +4,11 @@
  */
 
 public abstract class Detective.ThreadedProvider : SearchProvider {
-    private class Job {
-        public Query query;
-        public ResultAggregator aggregator;
-    }
-
-    private AsyncQueue<Job> query_queue;
+    private AsyncQueue<Query> query_queue;
     private Thread worker_thread;
 
     construct {
-        query_queue = new AsyncQueue<Job> ();
+        query_queue = new AsyncQueue<Query> ();
         worker_thread = new Thread<void> ("threaded provider worker", worker_loop);
     }
 
@@ -21,25 +16,21 @@ public abstract class Detective.ThreadedProvider : SearchProvider {
         construct_threaded ();
 
         while (true) {
-            var job = query_queue.pop ();
+            var query = query_queue.pop ();
 
-            if (job.query.cancelled) {
+            if (query.cancelled) {
                 continue;
             }
 
-            search_threaded (job.query, job.aggregator);
+            search_threaded (query);
         }
     }
 
     protected virtual void construct_threaded () {}
 
-    protected abstract void search_threaded (Query query, ResultAggregator aggregator);
+    protected abstract void search_threaded (Query query);
 
-    public override void search (Query query, ResultAggregator aggregator) {
-        var job = new Job ();
-        job.query = query;
-        job.aggregator = aggregator;
-
-        query_queue.push (job);
+    public override void search (Query query) {
+        query_queue.push (query);
     }
 }

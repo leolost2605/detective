@@ -36,11 +36,11 @@ public class Detective.TrackerProvider : SearchProvider {
         aggregator.register_result_type (result_type_name, results);
     }
 
-    internal override void search (Query search_query, ResultAggregator aggregator) {
-        search_tracker.begin (search_query, aggregator);
+    internal override void search (Query search_query) {
+        search_tracker.begin (search_query);
     }
 
-    private async void search_tracker (Query search_query, ResultAggregator aggregator) {
+    private async void search_tracker (Query search_query) {
         try {
             var tracker_statement_id = tracker_connection.query_statement (
                 query.printf (search_query.search_term, search_query.n_results)

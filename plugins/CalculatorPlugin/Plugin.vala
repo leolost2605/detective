@@ -27,7 +27,7 @@ public class Detective.CalculatorProvider : ThreadedProvider {
         aggregator.register_result_type (_("Calculation"), results);
     }
 
-    protected override void search_threaded (Query query, ResultAggregator aggregator) {
+    protected override void search_threaded (Query query) {
         try {
             var solution = get_solution (query.search_term,  query.cancellable);
 

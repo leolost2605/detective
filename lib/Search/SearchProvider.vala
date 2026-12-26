@@ -19,7 +19,7 @@ public abstract class Detective.SearchProvider : Object {
      * meaning the implementation should remove all results from the model and treat
      * a new call to search as a completely separate search.
      */
-    public abstract void search (Query query, ResultAggregator aggregator);
+    public abstract void search (Query query);
 
     /**
      * Called when a current search is ended by the user. The implementation should cancel
