@@ -1,47 +1,30 @@
 /*
-* Copyright (c) 2010 Michal Hruby <michal.mhr@gmail.com>
-*               2022 elementary LLC. (https://elementary.io)
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public
-* License as published by the Free Software Foundation; either
-* version 2 of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-* General Public License for more details.
-*
-* You should have received a copy of the GNU General Public
-* License along with this program; if not, write to the
-* Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
-* Boston, MA 02110-1301 USA
-*
-* Authored by: Michal Hruby <michal.mhr@gmail.com>
-*/
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 Leonhard Kargl <leo.kargl@proton.me>
+ */
 
-public class Detective.CalculatorProvider : ThreadedProvider {
-    private ResultListStore results = new ResultListStore ();
-
-    public override void register_with_aggregator (ResultAggregator aggregator) {
-        aggregator.register_result_type (_("Calculation"), results);
+public class Detective.CalculatorProvider : SimpleProvider {
+    public CalculatorProvider () {
+        base (_("Calculation"), true);
     }
 
-    protected override void search_threaded (Query query) {
+    protected override ListModel search_simple (Query query) {
+        var results = new ListStore (typeof (Result));
+
         try {
             var solution = get_solution (query.search_term,  query.cancellable);
 
             var icon = new ThemedIcon ("accessories-calculator");
             var result = new Result (Relevancy.HIGH, solution, null, icon, null);
 
-            results.append_threadsafe (result);
+            results.append (result);
         } catch (Error e) {
             if (!(e is IOError.FAILED_HANDLED) && !(e is IOError.CANCELLED)) {
                 warning ("Error processing %s with math parse: %s", query.search_term, e.message);
             }
         }
 
-        results.commit_threadsafe ();
+        return results;
     }
 
     private string get_solution (string query_string, Cancellable cancellable) throws Error {
@@ -57,10 +40,6 @@ public class Detective.CalculatorProvider : ThreadedProvider {
         }
 
         return result.strip ();
-    }
-
-    public override void clear () {
-        results.commit ();
     }
 }
 

@@ -10,7 +10,7 @@ lib_sources = [
     'Search' / 'Query.vala',
     'Search' / 'SearchProvider.vala',
     'Utils' / 'Algorithms.vala',
-    'Utils' / 'ThreadedProvider.vala',
+    'Utils' / 'SimpleProvider.vala',
     'Utils' / 'TrackerProvider.vala',
     'Utils' / 'Utils.vala',
     'Utils' / 'AppSystem' / 'App.vala',
