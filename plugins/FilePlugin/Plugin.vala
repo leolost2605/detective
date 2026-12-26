@@ -39,9 +39,18 @@ public static Detective.TrackerProvider get_provider () {
 
         Icon? icon = null;
         if (cursor.is_bound (2)) {
-            icon = ContentType.get_icon (cursor.get_string (2));
-        } else {
-            icon = new ThemedIcon ("unknown");
+            var content_type = ContentType.from_mime_type (cursor.get_string (2));
+
+            if (content_type != null) {
+                icon = ContentType.get_icon (content_type);
+            }
+        }
+
+        if (icon == null) {
+            var basename = Path.get_basename (path);
+            var guess = ContentType.guess (basename, null, null);
+
+            icon = ContentType.get_icon (guess);
         }
 
         return new Detective.FileMatch ((int) cursor.get_integer (3) * 10, cursor.get_string (0), path, icon, url);
