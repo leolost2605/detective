@@ -25,6 +25,20 @@ public class Detective.ResultListStore : Object, ListModel {
         items_changed (0, old_n_results, results.length);
     }
 
+    public void append_threadsafe (Result result) {
+        Idle.add (() => {
+            append (result);
+            return Source.REMOVE;
+        }, Priority.HIGH);
+    }
+
+    public void commit_threadsafe () {
+        Idle.add (() => {
+            commit ();
+            return Source.REMOVE;
+        }, Priority.HIGH);
+    }
+
     public Type get_item_type () {
         return typeof (Result);
     }

@@ -21,10 +21,10 @@
 */
 
 public class Detective.CalculatorProvider : ThreadedProvider {
-    private uint result_type_id;
+    private ResultListStore results = new ResultListStore ();
 
     public override void register_with_aggregator (ResultAggregator aggregator) {
-        result_type_id = aggregator.register_result_type_simple (_("Calculation"));
+        aggregator.register_result_type (_("Calculation"), results);
     }
 
     protected override void search_threaded (Query query, ResultAggregator aggregator) {
@@ -34,14 +34,14 @@ public class Detective.CalculatorProvider : ThreadedProvider {
             var icon = new ThemedIcon ("accessories-calculator");
             var result = new Result (Relevancy.HIGH, solution, null, icon, null);
 
-            aggregator.add_result_threadsafe (result_type_id, result);
+            results.append_threadsafe (result);
         } catch (Error e) {
             if (!(e is IOError.FAILED_HANDLED) && !(e is IOError.CANCELLED)) {
                 warning ("Error processing %s with math parse: %s", query.search_term, e.message);
             }
         }
 
-        aggregator.commit_results_threadsafe (result_type_id);
+        results.commit_threadsafe ();
     }
 
     private string get_solution (string query_string, Cancellable cancellable) throws Error {
@@ -57,6 +57,10 @@ public class Detective.CalculatorProvider : ThreadedProvider {
         }
 
         return result.strip ();
+    }
+
+    public override void clear () {
+        results.commit ();
     }
 }
 
