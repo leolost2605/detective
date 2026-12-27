@@ -43,6 +43,9 @@ public class Detective.LocationProvider : SearchProvider {
     }
 
     public override void search (Query query) {
+        // Disable for now
+        return;
+
         store.remove_all ();
         search_internal.begin (query);
     }
